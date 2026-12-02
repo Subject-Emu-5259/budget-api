@@ -14,10 +14,10 @@ def create_app(config_name=None):
 
     app = Flask(__name__)
     app.config.from_object(config_class)
-    print("APP_ENV_NAME =", app.config.get("APP_ENV_NAME"))
     db.init_app(app)
     migrate.init_app(app, db)
 
+    from . import models  # noqa: F401  (register models for migrations)
     from .main.routes import main_bp
     app.register_blueprint(main_bp)
 
