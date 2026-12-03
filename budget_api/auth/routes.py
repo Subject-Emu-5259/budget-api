@@ -1,5 +1,8 @@
 import re
-from flask import Blueprint, jsonify, request
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from flask import Blueprint, current_app, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import db
@@ -55,4 +58,11 @@ def login():
     if user is None or not check_password_hash(user.password_hash, password):
         return jsonify({"error": "Invalid credentials"}), 401
 
-    return jsonify({"message": f"login ok for user {user.id}"}), 200
+    expires_minutes = current_app.config["JWT_EXPIRES_MINUTES"]
+    payload = {
+        "sub": str(user.id),
+        "role": user.role,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=expires_minutes),
+    }
+    token = jwt.encode(payload, current_app.config["JWT_SECRET_KEY"], algorithm="HS256")
+    return jsonify({"token": token}), 200
