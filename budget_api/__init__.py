@@ -18,6 +18,8 @@ def create_app(config_name=None):
     migrate.init_app(app, db)
 
     from . import models  # noqa: F401  (register models for migrations)
+    from .cli import register_commands
+    register_commands(app)
     from .main.routes import main_bp
     from .auth import auth_bp
     app.register_blueprint(main_bp)

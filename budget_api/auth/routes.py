@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import db
 from ..models import User
+from .utils import admin_required
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -66,3 +67,10 @@ def login():
     }
     token = jwt.encode(payload, current_app.config["JWT_SECRET_KEY"], algorithm="HS256")
     return jsonify({"token": token}), 200
+
+
+@auth_bp.route("/admin/users", methods=["GET"])
+@admin_required
+def list_users():
+    users = User.query.all()
+    return jsonify([{"id": u.id, "email": u.email, "role": u.role} for u in users]), 200

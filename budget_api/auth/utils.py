@@ -3,6 +3,8 @@ import functools
 import jwt
 from flask import current_app, g, jsonify, request
 
+from ..models import User
+
 
 def jwt_required(f):
     @functools.wraps(f)
@@ -24,6 +26,18 @@ def jwt_required(f):
             return jsonify({"error": "Invalid token"}), 401
 
         g.current_user_id = int(payload["sub"])
+        return f(*args, **kwargs)
+
+    return wrapper
+
+
+def admin_required(f):
+    @functools.wraps(f)
+    @jwt_required
+    def wrapper(*args, **kwargs):
+        user = User.query.get(g.current_user_id)
+        if user is None or user.role != "admin":
+            return jsonify({"error": "Admin access required"}), 403
         return f(*args, **kwargs)
 
     return wrapper
