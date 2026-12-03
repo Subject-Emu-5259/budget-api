@@ -8,6 +8,7 @@ load_dotenv()
 class Config:
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "60"))
     APP_ENV_NAME = os.environ.get("APP_ENV_NAME", "local-default")
 
 
