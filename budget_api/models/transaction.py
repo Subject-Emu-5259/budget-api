@@ -12,3 +12,5 @@ class Transaction(db.Model):
     description = db.Column(db.String(255), nullable=True)
     category = db.Column(db.String(100), nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    user = db.relationship("User", back_populates="transactions")
