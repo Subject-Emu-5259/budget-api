@@ -1,6 +1,6 @@
 import re
 from flask import Blueprint, jsonify, request
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import db
 from ..models import User
@@ -38,3 +38,21 @@ def register():
     db.session.commit()
 
     return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 201
+
+
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid credentials"}), 401
+
+    email = data.get("email")
+    password = data.get("password")
+    if not isinstance(email, str) or not isinstance(password, str):
+        return jsonify({"error": "Invalid credentials"}), 401
+
+    user = User.query.filter_by(email=email.strip().lower()).first()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return jsonify({"error": "Invalid credentials"}), 401
+
+    return jsonify({"message": f"login ok for user {user.id}"}), 200
