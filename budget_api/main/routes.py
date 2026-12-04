@@ -115,3 +115,14 @@ def create_transaction():
 def list_transactions():
     txs = Transaction.query.filter_by(user_id=g.current_user_id).order_by(Transaction.date.desc()).all()
     return jsonify([transaction_json(t) for t in txs]), 200
+
+
+@main_bp.route("/transactions/<int:tx_id>", methods=["GET"])
+@jwt_required
+def get_transaction(tx_id):
+    t = Transaction.query.get(tx_id)
+    if t is None:
+        return jsonify({"error": {"code": "NOT_FOUND", "message": "transaction not found"}}), 404
+    if t.user_id != g.current_user_id:
+        return jsonify({"error": {"code": "FORBIDDEN", "message": "you do not own this transaction"}}), 403
+    return jsonify(transaction_json(t)), 200
