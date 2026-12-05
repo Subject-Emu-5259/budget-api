@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: budget-api
+    runtime: docker
+    repo: https://github.com/Subject-Emu-5259/budget-api
+    ref: v1.0.0
+    plan: free
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: budget-api-db
+          property: connectionString
+
+databases:
+  - name: budget-api-db
+    plan: free
