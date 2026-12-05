@@ -32,3 +32,12 @@ We use Flask-Migrate (Alembic):
 3. Verify: `curl -i http://localhost:8000/health` → `200 {"status":"ok"}`; then `POST /register`, `POST /login`, and `GET /transactions` with the Bearer token.
 
 Data persists in the `pgdata` volume across `docker compose down` / `up`.
+
+## Deploy to Render (live public URL)
+
+This repo ships a [Render Blueprint](render.yaml). One click in the Render dashboard ("New Blueprint" → select this repo → apply) creates:
+
+- a free **PostgreSQL** database (`budget-api-db`) whose connection string is injected as `DATABASE_URL`
+- a free **web service** (`budget-api`) that builds the Dockerfile, runs `gunicorn -b 0.0.0.0:$PORT "budget_api:create_app('production')"`, and gets `JWT_SECRET_KEY` auto-generated
+
+After it finishes, the live URL is `https://budget-api-<hash>.onrender.com` — verify with `curl -i https://<that-url>/health` (expect `200 {"status":"ok"}`), then register/login/create a transaction. Secrets (`JWT_SECRET_KEY`, `DATABASE_URL`) come only from environment variables set in the Render dashboard — never from the code.
