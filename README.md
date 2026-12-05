@@ -24,3 +24,11 @@ We use Flask-Migrate (Alembic):
 1. Initialize once: `flask db init`
 2. When models change, generate a migration: `flask db migrate -m "description"`
 3. Apply migrations: `flask db upgrade`
+
+## Run with Docker Compose
+
+1. Copy `.env.example` to `.env` and set `JWT_SECRET_KEY` (and `DATABASE_URL` if not using the Compose db).
+2. `docker compose up --build`
+3. Verify: `curl -i http://localhost:8000/health` → `200 {"status":"ok"}`; then `POST /register`, `POST /login`, and `GET /transactions` with the Bearer token.
+
+Data persists in the `pgdata` volume across `docker compose down` / `up`.
